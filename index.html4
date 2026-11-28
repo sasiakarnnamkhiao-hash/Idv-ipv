@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="th" data-theme="pink">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>miniko — เรียงสกิน Identity V ให้ในคลิกเดียว</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E🪽%3C/text%3E%3C/svg%3E">
+<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Cormorant+Garamond:ital,wght@1,500&family=Jost:wght@500&family=Noto+Sans+Thai+Looped:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/theme.css">
+<style>
+.hero{text-align:center;padding:72px 0 40px}
+.hero .script{font-size:clamp(4rem,16vw,8rem)}
+.hero h1{font-size:clamp(1.25rem,4.5vw,1.9rem);margin:14px 0 8px}
+.hero p{max-width:34em;margin:0 auto 26px}
+.hero .cta{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.wings{display:flex;justify-content:center;align-items:center;gap:6px;margin-bottom:6px}
+.wings svg:last-child{transform:scaleX(-1)}
+.ba{display:grid;grid-template-columns:1fr 1fr;gap:16px;padding:20px}
+.pane{border-radius:20px;min-height:230px;position:relative;overflow:hidden;border:1.5px solid var(--line)}
+.pane .tag{position:absolute;top:10px;left:10px;z-index:2}
+.scatter i,.tidy i{position:absolute;width:56px;height:84px;border-radius:12px;border:2px solid #fff;box-shadow:0 5px 14px var(--shadow)}
+.tidy{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:48px 14px 14px}
+.tidy i{position:static;width:auto;height:70px}
+.c1{background:linear-gradient(160deg,#f4c2d0,#c9a4d8)}.c2{background:linear-gradient(160deg,#cfe3f5,#f7d6e2)}
+.c3{background:linear-gradient(160deg,#ffe9b8,#f2a9c2)}.c4{background:linear-gradient(160deg,#b9b2b6,#6d4152)}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:28px 0}
+.step{padding:26px 22px;text-align:center}
+.step h3{font-size:1.15rem;margin:8px 0 4px}
+.step .ic{font-size:1.8rem}
+.feat{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;padding:24px}
+.feat div{padding:12px 16px;border-radius:18px;background:rgba(255,255,255,.4);border:1.5px solid var(--line)}
+.feat b{display:block;font-weight:500}
+.faq details{padding:14px 20px;border-bottom:1.5px solid var(--line)}
+.faq summary{cursor:pointer;font-weight:500}
+.faq p{margin:8px 0 0;color:var(--muted)}
+.sec-title{text-align:center;margin:56px 0 16px}
+.sec-title .script{font-size:2.8rem}
+@media(max-width:640px){.ba,.steps,.feat{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<nav class="nav glass" aria-label="เมนูหลัก">
+  <a class="brand" href="/">miniko</a>
+  <a class="l" href="#how">วิธีใช้</a><a class="l" href="/templates/">เทมเพลต</a><a class="l" href="/boards/">งานของฉัน</a>
+  <a class="btn primary keep" href="/studio/" style="padding:7px 18px">เริ่มเรียงสกิน</a>
+  <button class="icon-btn" id="mode" aria-label="สลับธีมสว่าง/มืด">☾</button>
+</nav>
+
+<main class="wrap">
+  <section class="hero">
+    <div class="wings" aria-hidden="true">
+      <svg class="wing" viewBox="0 0 64 40"><path d="M62 20C50 2 22 0 4 14c10-2 18 0 22 6-10-2-18 2-22 10 8-3 16-2 22 2-6 0-12 4-14 8 22 2 44-8 50-20z"/></svg>
+      <svg class="wing" viewBox="0 0 64 40"><path d="M62 20C50 2 22 0 4 14c10-2 18 0 22 6-10-2-18 2-22 10 8-3 16-2 22 2-6 0-12 4-14 8 22 2 44-8 50-20z"/></svg>
+    </div>
+    <div class="script">miniko</div>
+    <p class="cap" style="margin:0 0 6px">skin card studio</p>
+    <h1>เลือกสกิน Identity V ทีเดียว ระบบเรียงเป็นป้ายให้เลย</h1>
+    <p>การ์ดสกินแต่ละใบขนาดไม่เท่ากันและมีกรอบเฉพาะตัว miniko จัดวางโดยไม่ตัดกรอบ ได้ภาพพื้นหลังใสพร้อมโพสต์</p>
+    <div class="cta"><a class="btn primary" href="/studio/">เริ่มเรียงสกิน</a><a class="btn" href="/templates/">ดูตัวอย่างป้าย</a></div>
+  </section>
+
+  <section class="glass spark" aria-label="ตัวอย่างก่อนและหลัง">
+    <div class="window-bar"><i></i><i></i><i></i>&nbsp; BEFORE / AFTER</div>
+    <div class="ba">
+      <div class="pane dots" style="background-color:rgba(255,255,255,.3)"><span class="tag">ก่อน</span>
+        <div class="scatter" aria-hidden="true">
+          <i class="c1" style="left:12%;top:38%;transform:rotate(-9deg)"></i><i class="c2" style="left:42%;top:22%;transform:rotate(7deg)"></i>
+          <i class="c3" style="left:66%;top:48%;transform:rotate(-4deg)"></i><i class="c4" style="left:28%;top:58%;transform:rotate(12deg)"></i></div></div>
+      <div class="pane dots" style="background-color:rgba(255,255,255,.3)"><span class="tag">หลัง</span>
+        <div class="tidy" aria-hidden="true"><i class="c1"></i><i class="c2"></i><i class="c3"></i><i class="c4"></i><i class="c3"></i><i class="c4"></i><i class="c1"></i><i class="c2"></i></div></div>
+    </div>
+  </section>
+
+  <h2 class="sec-title" id="how"><span class="script">how it works</span></h2>
+  <p class="stars" aria-hidden="true">★ ★ ★</p>
+  <div class="steps">
+    <div class="glass step"><div class="ic">🎀</div><h3>เลือกสกิน</h3><span class="cap">จากคลัง หรืออัปโหลดรูปเอง</span></div>
+    <div class="glass step"><div class="ic">🪽</div><h3>ระบบเรียงให้</h3><span class="cap">ตาม Tier ตัวละคร หรือชื่อ</span></div>
+    <div class="glass step"><div class="ic">💌</div><h3>ดาวน์โหลด PNG</h3><span class="cap">พื้นใส หรือใส่พื้นหลังก็ได้</span></div>
+  </div>
+
+  <section class="glass">
+    <div class="window-bar"><i></i><i></i><i></i>&nbsp; WHY MINIKO</div>
+    <div class="feat">
+      <div><b>ไม่ตัดกรอบเอกลักษณ์</b><span class="cap">จัดแถวตามสัดส่วนจริงของการ์ด</span></div>
+      <div><b>พื้นหลังโปร่งใส</b><span class="cap">เอาไปต่อยอดเป็นป้ายได้ทันที</span></div>
+      <div><b>ใช้บนมือถือได้เต็มที่</b><span class="cap">ไม่ต้องใช้โปรแกรมแต่งภาพ</span></div>
+      <div><b>กรอบตกแต่งในตัว</b><span class="cap">กรอบโค้งโฟโต้การ์ด ปีก ลูกไม้</span></div>
+    </div>
+  </section>
+
+  <h2 class="sec-title"><span class="script">questions</span></h2>
+  <section class="glass faq">
+    <details><summary>ใช้ฟรีไหม</summary><p>ใช้ฟรี ไม่ต้องสมัครสมาชิก งานที่บันทึกเก็บไว้ในเครื่องของคุณ</p></details>
+    <details><summary>อัปโหลดรูปเองได้ไหม</summary><p>ได้ เลือกหลายไฟล์พร้อมกัน ระบบจะเรียงตามลำดับที่อัปโหลด แล้วลากสลับได้</p></details>
+    <details><summary>ภาพสกินเป็นของใคร</summary><p>ภาพและตัวละครเป็นลิขสิทธิ์ของ NetEase เว็บนี้เป็นเครื่องมือจัดวางของแฟนเกม ไม่ได้เกี่ยวข้องกับผู้พัฒนาเกม</p></details>
+  </section>
+</main>
+
+<footer><p class="stars" aria-hidden="true">✦ ✦ ✦</p><p class="cap">miniko skin card studio · Identity V © NetEase</p>
+<a href="/admin/" style="font-size:.8rem;opacity:.5">admin</a></footer>
+
+<script>
+const r=document.documentElement,b=document.getElementById('mode');
+function set(t){r.dataset.theme=t;b.textContent=t==='noir'?'☀':'☾';try{localStorage.setItem('miniko-theme',t)}catch(e){}}
+try{set(localStorage.getItem('miniko-theme')||'pink')}catch(e){}
+b.onclick=()=>set(r.dataset.theme==='noir'?'pink':'noir');
+</script>
+</body></html>
