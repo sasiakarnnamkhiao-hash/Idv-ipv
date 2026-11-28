@@ -2,107 +2,129 @@
 <html lang="th" data-theme="pink">
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>miniko — เรียงสกิน Identity V ให้ในคลิกเดียว</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E🪽%3C/text%3E%3C/svg%3E">
+<title>Studio — miniko</title>
 <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Cormorant+Garamond:ital,wght@1,500&family=Jost:wght@500&family=Noto+Sans+Thai+Looped:wght@400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/assets/theme.css">
 <style>
-.hero{text-align:center;padding:72px 0 40px}
-.hero .script{font-size:clamp(4rem,16vw,8rem)}
-.hero h1{font-size:clamp(1.25rem,4.5vw,1.9rem);margin:14px 0 8px}
-.hero p{max-width:34em;margin:0 auto 26px}
-.hero .cta{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
-.wings{display:flex;justify-content:center;align-items:center;gap:6px;margin-bottom:6px}
-.wings svg:last-child{transform:scaleX(-1)}
-.ba{display:grid;grid-template-columns:1fr 1fr;gap:16px;padding:20px}
-.pane{border-radius:20px;min-height:230px;position:relative;overflow:hidden;border:1.5px solid var(--line)}
-.pane .tag{position:absolute;top:10px;left:10px;z-index:2}
-.scatter i,.tidy i{position:absolute;width:56px;height:84px;border-radius:12px;border:2px solid #fff;box-shadow:0 5px 14px var(--shadow)}
-.tidy{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:48px 14px 14px}
-.tidy i{position:static;width:auto;height:70px}
-.c1{background:linear-gradient(160deg,#f4c2d0,#c9a4d8)}.c2{background:linear-gradient(160deg,#cfe3f5,#f7d6e2)}
-.c3{background:linear-gradient(160deg,#ffe9b8,#f2a9c2)}.c4{background:linear-gradient(160deg,#b9b2b6,#6d4152)}
-.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:28px 0}
-.step{padding:26px 22px;text-align:center}
-.step h3{font-size:1.15rem;margin:8px 0 4px}
-.step .ic{font-size:1.8rem}
-.feat{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;padding:24px}
-.feat div{padding:12px 16px;border-radius:18px;background:rgba(255,255,255,.4);border:1.5px solid var(--line)}
-.feat b{display:block;font-weight:500}
-.faq details{padding:14px 20px;border-bottom:1.5px solid var(--line)}
-.faq summary{cursor:pointer;font-weight:500}
-.faq p{margin:8px 0 0;color:var(--muted)}
-.sec-title{text-align:center;margin:56px 0 16px}
-.sec-title .script{font-size:2.8rem}
-@media(max-width:640px){.ba,.steps,.feat{grid-template-columns:1fr}}
-</style>
-</head>
+.wrap{padding-top:16px;padding-bottom:60px}
+.stage{margin-top:16px;padding:14px}
+.board{border-radius:18px;overflow:hidden;border:1.5px solid var(--line);min-height:160px;
+ background:repeating-conic-gradient(#fff8 0 25%,#f3d9e2 0 50%) 0 0/18px 18px}
+canvas{display:block;width:100%;height:auto}
+.empty{padding:50px 16px;text-align:center}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:12px 0}
+.chip{padding:6px 14px;border-radius:999px;border:1.5px solid var(--line);background:rgba(255,255,255,.55);color:var(--ink);cursor:pointer;font:inherit}
+.chip.on{background:var(--rose);color:#fff}
+select,input[type=search]{padding:8px 14px;border-radius:999px;border:1.5px solid var(--line);background:rgba(255,255,255,.65);color:var(--ink);font:16px var(--body);min-width:0}
+input[type=range]{accent-color:var(--rose)}
+label.ctl{display:flex;gap:6px;align-items:center;font-size:.9rem}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:10px;max-height:420px;overflow:auto;padding:4px}
+.sk{border-radius:16px;padding:5px;background:rgba(255,255,255,.5);border:1.5px solid var(--line);cursor:pointer;text-align:center;font-size:.72rem;color:var(--ink)}
+.sk img{width:100%;height:110px;object-fit:contain}
+.sk.in{outline:2px solid var(--rose)}
+.mine{display:flex;gap:6px;overflow:auto;padding:6px 2px}
+.mine span{position:relative;flex:none}
+.mine img{height:64px;border-radius:8px;display:block}
+.mv{display:flex;justify-content:space-between;font-style:normal}.mv b{cursor:pointer;padding:0 8px;color:var(--rose)}
+.mine button{position:absolute;top:-6px;right:-6px;width:20px;height:20px;border-radius:50%;border:0;background:var(--char);color:#fff;font-size:12px;cursor:pointer}
+h2.sec{font:2rem var(--script);color:#fff;text-shadow:0 2px 10px rgba(214,110,150,.5);margin:18px 0 0}
+</style></head>
 <body>
-<nav class="nav glass" aria-label="เมนูหลัก">
-  <a class="brand" href="/">miniko</a>
-  <a class="l" href="#how">วิธีใช้</a><a class="l" href="/templates/">เทมเพลต</a><a class="l" href="/boards/">งานของฉัน</a>
-  <a class="btn primary keep" href="/studio/" style="padding:7px 18px">เริ่มเรียงสกิน</a>
-  <button class="icon-btn" id="mode" aria-label="สลับธีมสว่าง/มืด">☾</button>
-</nav>
-
+<nav class="nav glass"><a class="brand" href="/">miniko</a><a class="l" href="/boards/">งานของฉัน</a><a class="l" aria-current="page" href="/studio/">Studio</a>
+<button class="icon-btn" id="mode" aria-label="สลับธีม">☾</button></nav>
 <main class="wrap">
-  <section class="hero">
-    <div class="wings" aria-hidden="true">
-      <svg class="wing" viewBox="0 0 64 40"><path d="M62 20C50 2 22 0 4 14c10-2 18 0 22 6-10-2-18 2-22 10 8-3 16-2 22 2-6 0-12 4-14 8 22 2 44-8 50-20z"/></svg>
-      <svg class="wing" viewBox="0 0 64 40"><path d="M62 20C50 2 22 0 4 14c10-2 18 0 22 6-10-2-18 2-22 10 8-3 16-2 22 2-6 0-12 4-14 8 22 2 44-8 50-20z"/></svg>
-    </div>
-    <div class="script">miniko</div>
-    <p class="cap" style="margin:0 0 6px">skin card studio</p>
-    <h1>เลือกสกิน Identity V ทีเดียว ระบบเรียงเป็นป้ายให้เลย</h1>
-    <p>การ์ดสกินแต่ละใบขนาดไม่เท่ากันและมีกรอบเฉพาะตัว miniko จัดวางโดยไม่ตัดกรอบ ได้ภาพพื้นหลังใสพร้อมโพสต์</p>
-    <div class="cta"><a class="btn primary" href="/studio/">เริ่มเรียงสกิน</a><a class="btn" href="/templates/">ดูตัวอย่างป้าย</a></div>
-  </section>
-
-  <section class="glass spark" aria-label="ตัวอย่างก่อนและหลัง">
-    <div class="window-bar"><i></i><i></i><i></i>&nbsp; BEFORE / AFTER</div>
-    <div class="ba">
-      <div class="pane dots" style="background-color:rgba(255,255,255,.3)"><span class="tag">ก่อน</span>
-        <div class="scatter" aria-hidden="true">
-          <i class="c1" style="left:12%;top:38%;transform:rotate(-9deg)"></i><i class="c2" style="left:42%;top:22%;transform:rotate(7deg)"></i>
-          <i class="c3" style="left:66%;top:48%;transform:rotate(-4deg)"></i><i class="c4" style="left:28%;top:58%;transform:rotate(12deg)"></i></div></div>
-      <div class="pane dots" style="background-color:rgba(255,255,255,.3)"><span class="tag">หลัง</span>
-        <div class="tidy" aria-hidden="true"><i class="c1"></i><i class="c2"></i><i class="c3"></i><i class="c4"></i><i class="c3"></i><i class="c4"></i><i class="c1"></i><i class="c2"></i></div></div>
-    </div>
-  </section>
-
-  <h2 class="sec-title" id="how"><span class="script">how it works</span></h2>
-  <p class="stars" aria-hidden="true">★ ★ ★</p>
-  <div class="steps">
-    <div class="glass step"><div class="ic">🎀</div><h3>เลือกสกิน</h3><span class="cap">จากคลัง หรืออัปโหลดรูปเอง</span></div>
-    <div class="glass step"><div class="ic">🪽</div><h3>ระบบเรียงให้</h3><span class="cap">ตาม Tier ตัวละคร หรือชื่อ</span></div>
-    <div class="glass step"><div class="ic">💌</div><h3>ดาวน์โหลด PNG</h3><span class="cap">พื้นใส หรือใส่พื้นหลังก็ได้</span></div>
+ <section class="glass stage">
+  <div class="board" id="board"><div class="empty cap">ยังไม่มีสกิน แตะสกินจากคลังด้านล่าง หรือกดอัปโหลดรูป</div><canvas id="cv" hidden></canvas></div>
+  <div class="row">
+   <span class="tag" id="count">0 สกิน</span>
+   <button class="btn primary" id="dl">ดาวน์โหลด PNG</button>
+   <button class="btn" id="clr">ล้างทั้งหมด</button><button class="btn" id="un" aria-label="ย้อนกลับ">↶</button><button class="btn" id="re" aria-label="ทำซ้ำ">↷</button><button class="btn" id="sv">บันทึกงาน</button>
   </div>
+ </section>
 
-  <section class="glass">
-    <div class="window-bar"><i></i><i></i><i></i>&nbsp; WHY MINIKO</div>
-    <div class="feat">
-      <div><b>ไม่ตัดกรอบเอกลักษณ์</b><span class="cap">จัดแถวตามสัดส่วนจริงของการ์ด</span></div>
-      <div><b>พื้นหลังโปร่งใส</b><span class="cap">เอาไปต่อยอดเป็นป้ายได้ทันที</span></div>
-      <div><b>ใช้บนมือถือได้เต็มที่</b><span class="cap">ไม่ต้องใช้โปรแกรมแต่งภาพ</span></div>
-      <div><b>กรอบตกแต่งในตัว</b><span class="cap">กรอบโค้งโฟโต้การ์ด ปีก ลูกไม้</span></div>
-    </div>
-  </section>
+ <section class="glass stage">
+  <div class="window-bar"><i></i><i></i><i></i>&nbsp; LAYOUT</div>
+  <div class="row">
+   <label class="ctl">เลย์เอาต์ <select id="mode2"><option value="just">แถวเต็ม (ไม่ตัดกรอบ)</option><option value="grid">ช่องเท่ากัน</option></select></label>
+   <label class="ctl">เรียงตาม <select id="sort"><option value="tier">Tier</option><option value="char">ตัวละคร</option><option value="name">ชื่อ</option><option value="add">ลำดับที่เลือก</option></select></label>
+   <label class="ctl">พื้นหลัง <select id="bg"><option value="">โปร่งใส</option><option value="#fde9ef">ชมพูอ่อน</option><option value="#ffffff">ขาว</option><option value="#2b2428">ดำ</option></select></label>
+  </div>
+  <div class="row"><input type="text" id="ttl" placeholder="หัวข้อป้าย เช่น ขายไอดี" maxlength="40" style="flex:1;padding:8px 14px;border-radius:999px;border:1.5px solid var(--line);background:rgba(255,255,255,.65);color:var(--ink);font:16px var(--body)"><label class="ctl">กรอบ <select id="frm"><option value="">ไม่มี</option><option value="line">เส้นคู่</option><option value="dots">จุดโพลก้า</option></select></label></div>
+  <div class="row">
+   <label class="ctl">ขนาดการ์ด <input type="range" id="size" min="120" max="360" value="220"></label>
+   <label class="ctl">ระยะห่าง <input type="range" id="gap" min="0" max="40" value="14"></label>
+   <label class="ctl">คอลัมน์ (ช่องเท่ากัน) <input type="range" id="cols" min="2" max="10" value="5"></label>
+  </div>
+ </section>
 
-  <h2 class="sec-title"><span class="script">questions</span></h2>
-  <section class="glass faq">
-    <details><summary>ใช้ฟรีไหม</summary><p>ใช้ฟรี ไม่ต้องสมัครสมาชิก งานที่บันทึกเก็บไว้ในเครื่องของคุณ</p></details>
-    <details><summary>อัปโหลดรูปเองได้ไหม</summary><p>ได้ เลือกหลายไฟล์พร้อมกัน ระบบจะเรียงตามลำดับที่อัปโหลด แล้วลากสลับได้</p></details>
-    <details><summary>ภาพสกินเป็นของใคร</summary><p>ภาพและตัวละครเป็นลิขสิทธิ์ของ NetEase เว็บนี้เป็นเครื่องมือจัดวางของแฟนเกม ไม่ได้เกี่ยวข้องกับผู้พัฒนาเกม</p></details>
-  </section>
+ <h2 class="sec">my picks</h2>
+ <div class="mine" id="mine"></div>
+
+ <h2 class="sec">skin library</h2>
+ <section class="glass stage">
+  <div class="row" id="tiers"></div>
+  <div class="row"><select id="char"><option value="">ทุกตัวละคร</option></select><input type="search" id="q" placeholder="ค้นหาสกิน..." style="flex:1"><label class="btn" style="padding:8px 16px">อัปโหลดรูป<input type="file" id="up" accept="image/*" multiple hidden></label></div>
+  <div class="grid" id="cat"></div>
+ </section>
 </main>
-
-<footer><p class="stars" aria-hidden="true">✦ ✦ ✦</p><p class="cap">miniko skin card studio · Identity V © NetEase</p>
-<a href="/admin/" style="font-size:.8rem;opacity:.5">admin</a></footer>
-
 <script>
-const r=document.documentElement,b=document.getElementById('mode');
-function set(t){r.dataset.theme=t;b.textContent=t==='noir'?'☀':'☾';try{localStorage.setItem('miniko-theme',t)}catch(e){}}
-try{set(localStorage.getItem('miniko-theme')||'pink')}catch(e){}
-b.onclick=()=>set(r.dataset.theme==='noir'?'pink':'noir');
-</script>
-</body></html>
+const $=s=>document.querySelector(s),r=document.documentElement;
+const ORD={S:0,A:1,B:2,Limited:3,U:9},cache={};let chars={},catalog=[],items=[],tierF='all';
+// theme
+function th(t){r.dataset.theme=t;$('#mode').textContent=t==='noir'?'☀':'☾';try{localStorage.setItem('miniko-theme',t)}catch(e){}}
+try{th(localStorage.getItem('miniko-theme')||'pink')}catch(e){};$('#mode').onclick=()=>th(r.dataset.theme==='noir'?'pink':'noir');
+// load catalog
+fetch('/api/catalog').then(x=>x.json()).then(d=>{
+ d.characters.forEach(c=>{chars[c.id]=c.name;$('#char').add(new Option(c.name,c.id))});catalog=d.skins;tiers();cat();
+}).catch(()=>$('#cat').innerHTML='<p class="cap">โหลดคลังไม่ได้ ตรวจว่า /api/catalog ทำงานอยู่ (ยังอัปโหลดรูปเองได้)</p>');
+function tiers(){$('#tiers').innerHTML=['all','S','A','B','Limited'].map(t=>`<button class="chip ${t===tierF?'on':''}" data-t="${t}">${t==='all'?'ทั้งหมด':t}</button>`).join('')}
+$('#tiers').onclick=e=>{const t=e.target.dataset.t;if(t){tierF=t;tiers();cat()}};
+['char','q'].forEach(i=>$('#'+i).oninput=cat);
+function url(s){return s.original_url||s.thumb_url}
+function cat(){const q=$('#q').value.trim().toLowerCase(),c=$('#char').value;
+ const list=catalog.filter(s=>(tierF==='all'||s.tier===tierF)&&(!c||s.character_id==c)&&(!q||s.name.toLowerCase().includes(q)));
+ $('#cat').innerHTML=list.map(s=>`<button class="sk ${items.some(i=>i.id==='d'+s.id)?'in':''}" data-id="${s.id}"><img loading="lazy" src="${s.thumb_url||s.original_url}" alt="">${s.name}</button>`).join('')||'<p class="cap">ไม่พบสกิน</p>'}
+$('#cat').onclick=e=>{const b=e.target.closest('.sk');if(!b)return;const s=catalog.find(x=>x.id==b.dataset.id),id='d'+s.id,k=items.findIndex(i=>i.id===id);
+ if(k>=0)items.splice(k,1);else items.push({id,name:s.name,tier:s.tier,char:chars[s.character_id]||'',url:url(s),th:s.thumb_url||url(s)});update();cat()};
+$('#up').onchange=e=>{[...e.target.files].forEach((f,n)=>items.push({id:'u'+Date.now()+n,name:f.name,tier:'U',char:'',url:URL.createObjectURL(f),th:URL.createObjectURL(f)}));e.target.value='';update()};
+$('#clr').onclick=()=>{items=[];update();cat()};
+function img(u){return cache[u]||(cache[u]=new Promise(res=>{const i=new Image();i.crossOrigin='anonymous';i.onload=()=>res(i);i.onerror=()=>res(null);i.src=u}))}
+// ordering
+function sorted(){const m=$('#sort').value,a=[...items];
+ if(m==='tier')a.sort((x,y)=>ORD[x.tier]-ORD[y.tier]||x.char.localeCompare(y.char)||x.name.localeCompare(y.name));
+ if(m==='char')a.sort((x,y)=>x.char.localeCompare(y.char)||ORD[x.tier]-ORD[y.tier]);
+ if(m==='name')a.sort((x,y)=>x.name.localeCompare(y.name));return a}
+// layout + draw. W=1200 logical px, s=export scale
+async function render(c,s){
+ const list=sorted(),ims=await Promise.all(list.map(i=>img(i.url))),W=1200,p=40,g=+$('#gap').value,H=+$('#size').value;
+ const L=[];list.forEach((it,k)=>ims[k]&&L.push({im:ims[k],a:ims[k].width/ims[k].height}));
+ const T=$('#ttl').value.trim();await document.fonts.load('64px "Great Vibes"');let rows=[],y=p+(T?110:0);
+ if($('#mode2').value==='just'){let cur=[],sum=0;
+  const flush=(last)=>{if(!cur.length)return;const gp=g*(cur.length-1),h=last&&sum*H+gp<W-2*p?H:(W-2*p-gp)/sum;
+   rows.push({y,h,it:cur.map(o=>({im:o.im,w:o.a*h})),x0:p});y+=h+g;cur=[];sum=0};
+  L.forEach(o=>{cur.push(o);sum+=o.a;if(sum*H+g*(cur.length-1)>=W-2*p)flush(false)});flush(true)}
+ else{const n=+$('#cols').value,w=(W-2*p-g*(n-1))/n,h=w*1.45;
+  for(let i=0;i<L.length;i+=n){rows.push({y,h,x0:p,grid:1,w,it:L.slice(i,i+n).map(o=>({im:o.im}))});y+=h+g}}
+ const Hh=Math.max(y-g+p,200);c.width=W*s;c.height=Hh*s;const x=c.getContext('2d');x.scale(s,s);
+ const bg=$('#bg').value;if(bg){x.fillStyle=bg;x.fillRect(0,0,W,Hh)}
+ const dk=bg==='#2b2428';if(T){x.font='64px "Great Vibes"';x.textAlign='center';x.fillStyle=dk?'#f4c2d0':'#e58aa8';x.fillText(T,W/2,p+62)}
+ rows.forEach(r=>{let xx=r.x0;if(r.grid)xx=p;else{const tot=r.it.reduce((a,o)=>a+o.w,0)+g*(r.it.length-1);xx=(W-tot)/2}
+  r.it.forEach(o=>{if(r.grid){const a=o.im.width/o.im.height,k=Math.min(r.w/o.im.width,r.h/o.im.height),w=o.im.width*k,h=o.im.height*k;x.drawImage(o.im,xx+(r.w-w)/2,r.y+(r.h-h)/2,w,h);xx+=r.w+g}
+   else{x.drawImage(o.im,xx,r.y,o.w,r.h);xx+=o.w+g}})});frame(x,W,Hh)}
+function frame(x,W,H){const f=$('#frm').value;if(!f)return;x.save();if(f==='line'){x.strokeStyle='#e58aa8';x.lineWidth=4;x.strokeRect(12,12,W-24,H-24);x.strokeStyle='#fff';x.lineWidth=2;x.strokeRect(22,22,W-44,H-44)}
+ else{x.fillStyle='#f4c2d0';for(let i=14;i<W;i+=34){x.beginPath();x.arc(i,14,7,0,7);x.arc(i,H-14,7,0,7);x.fill()}for(let j=14;j<H;j+=34){x.beginPath();x.arc(14,j,7,0,7);x.arc(W-14,j,7,0,7);x.fill()}}x.restore()}
+let hist=['[]'],hi=0;function snap(){const j=JSON.stringify(items);if(hist[hi]===j)return;hist=hist.slice(0,hi+1);hist.push(j);hi++}
+let busy=0;async function update(skip){if(!skip)snap();$('#count').textContent=items.length+' สกิน';const cv=$('#cv'),e=document.querySelector('.empty');
+ $('#mine').innerHTML=items.map(i=>`<span><img src="${i.th}" alt="${i.name}"><button data-id="${i.id}" aria-label="เอาออก">×</button><em class="mv"><b data-mv="-1" data-id="${i.id}">‹</b><b data-mv="1" data-id="${i.id}">›</b></em></span>`).join('');
+ if(!items.length){cv.hidden=true;e.hidden=false;return}e.hidden=true;cv.hidden=false;const t=++busy;await render(cv,1);if(t!==busy)return}
+$('#mine').onclick=e=>{const id=e.target.dataset.id,m=+e.target.dataset.mv;if(m){const k=items.findIndex(i=>i.id===id),n=k+m;if(n>=0&&n<items.length){[items[k],items[n]]=[items[n],items[k]];$('#sort').value='add';update()}return}if(id){items=items.filter(i=>i.id!==id);update();cat()}};
+['sort','mode2','bg','size','gap','cols'].forEach(i=>$('#'+i).oninput=update);
+$('#dl').onclick=async()=>{if(!items.length)return;const c=document.createElement('canvas');await render(c,2);
+ try{c.toBlob(b=>{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='miniko-board.png';a.click()},'image/png')}
+ catch(e){alert('ส่งออกไม่ได้: รูปจากคลังต้องเปิด CORS (ดูคู่มือ)')}};
+const IDS=['sort','mode2','bg','size','gap','cols','ttl','frm'];
+$('#un').onclick=()=>{if(hi>0){hi--;items=JSON.parse(hist[hi]);update(1);cat()}};
+$('#re').onclick=()=>{if(hi<hist.length-1){hi++;items=JSON.parse(hist[hi]);update(1);cat()}};
+$('#sv').onclick=()=>{const keep=items.filter(i=>i.tier!=='U');if(!keep.length)return alert('ยังไม่มีสกินจากคลังให้บันทึก (รูปที่อัปโหลดเองบันทึกไม่ได้)');const s={};IDS.forEach(k=>s[k]=$('#'+k).value);const a=JSON.parse(localStorage.getItem('miniko-boards')||'[]');a.unshift({id:'b'+Date.now(),title:$('#ttl').value||'ไม่มีชื่อ',n:keep.length,items:keep,s,t:Date.now()});localStorage.setItem('miniko-boards',JSON.stringify(a.slice(0,30)));alert('บันทึกแล้ว ดูได้ที่หน้า งานของฉัน')};
+try{const id=localStorage.getItem('miniko-open');if(id){localStorage.removeItem('miniko-open');const b=JSON.parse(localStorage.getItem('miniko-boards')||'[]').find(x=>x.id===id);if(b){items=b.items;Object.entries(b.s).forEach(([k,v])=>$('#'+k).value=v);update()}}}catch(e){}
+</script></body></html>
