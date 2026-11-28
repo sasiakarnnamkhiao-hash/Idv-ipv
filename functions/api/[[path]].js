@@ -1,5 +1,5 @@
-export default {
-  async fetch(request, env) {
+export async function onRequest(context) {
+  const { request, env } = context;
     const url = new URL(request.url);
     const path = url.pathname;
     const corsHeaders = {
@@ -69,5 +69,4 @@ export default {
     } catch (err) {
       return json({ error: err.message }, 500);
     }
-  },
-};
+  }
