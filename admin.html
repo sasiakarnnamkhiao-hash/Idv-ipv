@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>IDV Vault — Admin</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body { background: #0d0d12; color: #f4f4f6; font-family: -apple-system, BlinkMacSystemFont, sans-serif; }
+    .glass { background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(255, 255, 255, 0.08); backdrop-filter: blur(12px); }
+    .input-dark { background: #16161f; border: 1px solid #2a2a38; color: #fff; }
+    .input-dark:focus { outline: none; border-color: #8b5cf6; }
+  </style>
+</head>
+<body class="min-h-screen pb-20">
+
+  <!-- Login Screen -->
+  <div id="loginView" class="min-h-screen flex items-center justify-center p-4">
+    <div class="glass w-full max-w-sm rounded-2xl p-6 space-y-4">
+      <div class="text-center">
+        <h1 class="text-xl font-bold tracking-wide text-violet-400">IDV SKIN VAULT</h1>
+        <p class="text-xs text-zinc-400 mt-1">ระบบจัดการคลังสกินสำหรับแอดมิน</p>
+      </div>
+      <input id="passInput" type="password" placeholder="กรอกรหัสผ่าน Admin..." class="input-dark w-full px-4 py-3 rounded-xl text-sm" />
+      <button onclick="login()" class="w-full bg-violet-600 hover:bg-violet-500 active:scale-95 transition py-3 rounded-xl font-semibold text-sm">
+        เข้าสู่ระบบ
+      </button>
+      <p id="loginErr" class="text-xs text-rose-400 text-center hidden"></p>
+    </div>
+  </div>
+
+  <!-- Admin Dashboard -->
+  <div id="adminView" class="hidden max-w-2xl mx-auto p-4 space-y-6">
+    <header class="flex items-center justify-between pt-2">
+      <div>
+        <h1 class="text-lg font-bold text-violet-400">IDV Admin Studio</h1>
+        <p class="text-xs text-zinc-400">จัดการตัวละครและอัปโหลดการ์ดสกิน</p>
+      </div>
+      <div class="flex gap-2">
+        <a href="/" class="glass px-3 py-2 rounded-xl text-xs text-zinc-300">ไปหน้าเว็บหลัก</a>
+        <button onclick="logout()" class="glass px-3 py-2 rounded-xl text-xs text-rose-400">ออก</button>
+      </div>
+    </header>
+
+    <!-- Tabs -->
+    <div class="grid grid-cols-2 gap-2 glass p-1 rounded-xl">
+      <button id="tabSkinBtn" onclick="switchTab('skin')" class="py-2 rounded-lg text-xs font-semibold bg-violet-600 text-white">
+        จัดการสกิน (<span id="skinCount">0</span>)
+      </button>
+      <button id="tabCharBtn" onclick="switchTab('char')" class="py-2 rounded-lg text-xs font-semibold text-zinc-400">
+        จัดการตัวละคร (<span id="charCount">0</span>)
+      </button>
+    </div>
+
+    <!-- Section: Skins -->
+    <section id="skinSection" class="space-y-4">
+      <div class="glass rounded-2xl p-4 space-y-3">
+        <h2 id="skinFormTitle" class="text-sm font-semibold text-violet-300">+ เพิ่มสกินใหม่</h2>
+        <input type="hidden" id="editSkinId" />
+        
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="text-[11px] text-zinc-400 block mb-1">ตัวละคร</label>
+            <select id="skinChar" class="input-dark w-full px-3 py-2.5 rounded-xl text-xs"></select>
+          </div>
+          <div>
+            <label class="text-[11px] text-zinc-400 block mb-1">ระดับ (Tier)</label>
+            <select id="skinTier" class="input-dark w-full px-3 py-2.5 rounded-xl text-xs">
+              <option value="S">S-Tier (ทอง)</option>
+              <option value="A">A-Tier (ม่วง)</option>
+              <option value="B">B-Tier (ฟ้า)</option>
+              <option value="Limited">Limited / COA / Collab</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label class="text-[11px] text-zinc-400 block mb-1">ชื่อสกิน</label>
+          <input id="skinName" type="text" placeholder="เช่น Kroto, Sophia, Halberd of Silence" class="input-dark w-full px-3 py-2.5 rounded-xl text-xs" />
+        </div>
+
+        <div>
+          <label class="text-[11px] text-zinc-400 block mb-1">เลือกรูปการ์ดสกิน (คงสัดส่วนต้นฉบับ + ย่อพรีวิวอัตโนมัติ)</label>
+          <input id="skinFile" type="file" accept="image/*" onchange="previewImage(event)" class="input-dark w-full px-3 py-2 rounded-xl text-xs file:mr-3 file:py-1 file:px-3 file:rounded-lg file:border-0 file:bg-violet-600 file:text-white file:text-xs" />
+          <div id="previewBox" class="hidden mt-3 flex items-center gap-3 bg-black/40 p-2 rounded-xl border border-white/5">
+            <img id="previewImg" class="h-20 w-auto rounded-lg object-contain" />
+            <div class="text-[11px] text-zinc-400" id="previewMeta"></div>
+          </div>
+        </div>
+
+        <div class="flex gap-2 pt-1">
+          <button id="saveSkinBtn" onclick="saveSkin()" class="flex-1 bg-violet-600 hover:bg-violet-500 py-2.5 rounded-xl text-xs font-semibold">
+            บันทึกสกิน
+          </button>
+          <button id="cancelSkinBtn" onclick="resetSkinForm()" class="hidden glass px-4 py-2.5 rounded-xl text-xs text-zinc-300">
+            ยกเลิก
+          </button>
+        </div>
+        <p id="skinStatus" class="text-xs text-center text-amber-300 hidden"></p>
+      </div>
+
+      <!-- Skin List -->
+      <div class="space-y-2">
+        <input id="searchSkin" oninput="renderSkins()" type="text" placeholder="ค้นหาชื่อสกินหรือตัวละคร..." class="input-dark w-full px-3.5 py-2.5 rounded-xl text-xs" />
+        <div id="skinList" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5"></div>
+      </div>
+    </section>
+
+    <!-- Section: Characters -->
+    <section id="charSection" class="hidden space-y-4">
+      <div class="glass rounded-2xl p-4 space-y-3">
+        <h2 class="text-sm font-semibold text-violet-300">+ เพิ่มตัวละคร</h2>
+        <div class="grid grid-cols-3 gap-2">
+          <input id="charName" type="text" placeholder="ชื่อตัวละคร (เช่น Perfumer)" class="col-span-2 input-dark px-3 py-2.5 rounded-xl text-xs" />
+          <select id="charFaction" class="input-dark px-2 py-2.5 rounded-xl text-xs">
+            <option value="Survivor">Survivor</option>
+            <option value="Hunter">Hunter</option>
+          </select>
+        </div>
+        <button onclick="addCharacter()" class="w-full bg-violet-600 py-2.5 rounded-xl text-xs font-semibold">
+          เพิ่มตัวละคร
+        </button>
+      </div>
+      <div id="charList" class="space-y-2"></div>
+    </section>
+  </div>
+
+  <script>
+    const API = "/api";
+    let token = localStorage.getItem("idv_admin_token") || "";
+    let state = { characters: [], skins: [] };
+    let currentUrls = { thumb: "", original: "" };
+
+    if (token) checkAuthAndLoad();
+
+    async function login() {
+      const password = document.getElementById("passInput").value;
+      const errEl = document.getElementById("loginErr");
+      errEl.classList.add("hidden");
+      const res = await fetch(`${API}/login`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ password })
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        errEl.textContent = data.error || "เข้าสู่ระบบไม่สำเร็จ";
+        errEl.classList.remove("hidden");
+        return;
+      }
+      token = data.token;
+      localStorage.setItem("idv_admin_token", token);
+      checkAuthAndLoad();
+    }
+
+    function logout() {
+      localStorage.removeItem("idv_admin_token");
+      location.reload();
+    }
+
+    async function checkAuthAndLoad() {
+      const res = await fetch(`${API}/admin/all`, {
+        headers: { Authorization: `Bearer ${token}` }
+      });
+      if (!res.ok) {
+        localStorage.removeItem("idv_admin_token");
+        return;
+      }
+      state = await res.json();
+      document.getElementById("loginView").classList.add("hidden");
+      document.getElementById("adminView").classList.remove("hidden");
+      renderAll();
+    }
+
+    function switchTab(tab) {
+      const isSkin = tab === "skin";
+      document.getElementById("skinSection").classList.toggle("hidden", !isSkin);
+      document.getElementById("charSection").classList.toggle("hidden", isSkin);
+      document.getElementById("tabSkinBtn").className = isSkin
+        ? "py-2 rounded-lg text-xs font-semibold bg-violet-600 text-white"
+        : "py-2 rounded-lg text-xs font-semibold text-zinc-400";
+      document.getElementById("tabCharBtn").className = !isSkin
+        ? "py-2 rounded-lg text-xs font-semibold bg-violet-600 text-white"
+        : "py-2 rounded-lg text-xs font-semibold text-zinc-400";
+    }
+
+    function renderAll() {
+      document.getElementById("skinCount").textContent = state.skins.length;
+      document.getElementById("charCount").textContent = state.characters.length;
+
+      const select = document.getElementById("skinChar");
+      select.innerHTML = state.characters.length
+        ? state.characters.map(c => `<option value="${c.id}">${c.name} (${c.faction})</option>`).join("")
+        : `<option value="">-- กรุณาเพิ่มตัวละครก่อน --</option>`;
+
+      document.getElementById("charList").innerHTML = state.characters.map(c => `
+        <div class="glass px-3.5 py-2.5 rounded-xl flex items-center justify-between">
+          <div>
+            <span class="text-xs font-semibold">${c.name}</span>
+            <span class="ml-2 text-[10px] px-2 py-0.5 rounded-full ${c.faction === 'Hunter' ? 'bg-rose-500/20 text-rose-300' : 'bg-sky-500/20 text-sky-300'}">${c.faction}</span>
+          </div>
+          <button onclick="deleteCharacter(${c.id})" class="text-[11px] text-rose-400 px-2 py-1">ลบ</button>
+        </div>
+      `).join("");
+
+      renderSkins();
+    }
+
+    function renderSkins() {
+      const q = document.getElementById("searchSkin").value.toLowerCase();
+      const charMap = Object.fromEntries(state.characters.map(c => [c.id, c.name]));
+      const filtered = state.skins.filter(s =>
+        s.name.toLowerCase().includes(q) || (charMap[s.character_id] || "").toLowerCase().includes(q)
+      );
+
+      document.getElementById("skinList").innerHTML = filtered.map(s => `
+        <div class="glass rounded-xl overflow-hidden flex flex-col">
+          <div class="bg-black/40 p-2 flex items-center justify-center min-h-[120px]">
+            <img src="${s.thumb_url || s.original_url}" loading="lazy" class="max-h-36 w-auto object-contain rounded" />
+          </div>
+          <div class="p-2.5 flex-1 flex flex-col justify-between space-y-2">
+            <div>
+              <div class="flex items-center justify-between gap-1">
+                <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300">${s.tier}</span>
+                <span class="text-[10px] text-zinc-400 truncate">${charMap[s.character_id] || "-"}</span>
+              </div>
+              <p class="text-xs font-semibold mt-1 truncate">${s.name}</p>
+            </div>
+            <div class="flex gap-1 pt-1 border-t border-white/5">
+              <button onclick='editSkin(${JSON.stringify(s)})' class="flex-1 text-[11px] py-1 rounded bg-white/5 text-zinc-300">แก้ไข</button>
+              <button onclick="deleteSkin(${s.id})" class="text-[11px] px-2 py-1 rounded bg-rose-500/10 text-rose-400">ลบ</button>
+            </div>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    async function addCharacter() {
+      const name = document.getElementById("charName").value.trim();
+      const faction = document.getElementById("charFaction").value;
+      if (!name) return alert("กรุณากรอกชื่อตัวละคร");
+      await fetch(`${API}/admin/characters`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+        body: JSON.stringify({ name, faction })
+      });
+      document.getElementById("charName").value = "";
+      checkAuthAndLoad();
+    }
+
+    async function deleteCharacter(id) {
+      if (!confirm("ยืนยันลบตัวละครนี้?")) return;
+      await fetch(`${API}/admin/characters/${id}`, {
+        method: "DELETE",
+        headers: { Authorization: `Bearer ${token}` }
+      });
+      checkAuthAndLoad();
+    }
+
+    function previewImage(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const url = URL.createObjectURL(file);
+      const img = document.getElementById("previewImg");
+      img.onload = () => {
+        document.getElementById("previewMeta").textContent = `ขนาดต้นฉบับ: ${img.naturalWidth} × ${img.naturalHeight} px (คงสัดส่วนเดิม 100%)`;
+      };
+      img.src = url;
+      document.getElementById("previewBox").classList.remove("hidden");
+    }
+
+    function processImage(file, maxWidth, quality = 0.88) {
+      return new Promise((resolve) => {
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          const img = new Image();
+          img.onload = () => {
+            const scale = maxWidth && img.width > maxWidth ? maxWidth / img.width : 1;
+            const canvas = document.createElement("canvas");
+            canvas.width = Math.round(img.width * scale);
+            canvas.height = Math.round(img.height * scale);
+            const ctx = canvas.getContext("2d");
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            const dataUrl = canvas.toDataURL("image/webp", quality);
+            resolve(dataUrl.split(",")[1]);
+          };
+          img.src = ev.target.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function uploadBase64(base64, folder) {
+      const res = await fetch(`${API}/admin/upload`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+        body: JSON.stringify({ base64, folder, ext: "webp" })
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "อัปโหลดรูปไม่สำเร็จ");
+      return data.url;
+    }
+
+    async function saveSkin() {
+      const id = document.getElementById("editSkinId").value;
+      const character_id = document.getElementById("skinChar").value;
+      const tier = document.getElementById("skinTier").value;
+      const name = document.getElementById("skinName").value.trim();
+      const file = document.getElementById("skinFile").files[0];
+      const statusEl = document.getElementById("skinStatus");
+
+      if (!character_id) return alert("กรุณาเพิ่มและเลือกตัวละครก่อน");
+      if (!name) return alert("กรุณากรอกชื่อสกิน");
+      if (!id && !file) return alert("กรุณาเลือกรูปภาพสกิน");
+
+      try {
+        statusEl.classList.remove("hidden");
+        let thumb_url = currentUrls.thumb;
+        let original_url = currentUrls.original;
+
+        if (file) {
+          statusEl.textContent = "กำลังย่อรูปและอัปโหลดขึ้น GitHub CDN...";
+          const [thumbB64, origB64] = await Promise.all([
+            processImage(file, 360, 0.82),
+            processImage(file, 1080, 0.92)
+          ]);
+          [thumb_url, original_url] = await Promise.all([
+            uploadBase64(thumbB64, "thumb"),
+            uploadBase64(origB64, "original")
+          ]);
+        }
+
+        statusEl.textContent = "กำลังบันทึกข้อมูลลงฐานข้อมูล...";
+        const res = await fetch(`${API}/admin/skins`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+          body: JSON.stringify({ id: id || null, character_id, name, tier, thumb_url, original_url, is_visible: 1 })
+        });
+        if (!res.ok) throw new Error("บันทึกฐานข้อมูลไม่สำเร็จ");
+
+        resetSkinForm();
+        statusEl.textContent = "บันทึกเรียบร้อย!";
+        setTimeout(() => statusEl.classList.add("hidden"), 2000);
+        checkAuthAndLoad();
+      } catch (err) {
+        statusEl.textContent = "ผิดพลาด: " + err.message;
+      }
+    }
+
+    function editSkin(s) {
+      document.getElementById("editSkinId").value = s.id;
+      document.getElementById("skinChar").value = s.character_id;
+      document.getElementById("skinTier").value = s.tier;
+      document.getElementById("skinName").value = s.name;
+      currentUrls = { thumb: s.thumb_url, original: s.original_url };
+      document.getElementById("previewImg").src = s.thumb_url || s.original_url;
+      document.getElementById("previewMeta").textContent = "รูปปัจจุบัน (เลือกไฟล์ใหม่หากต้องการเปลี่ยน)";
+      document.getElementById("previewBox").classList.remove("hidden");
+      document.getElementById("skinFormTitle").textContent = `แก้ไขสกิน: ${s.name}`;
+      document.getElementById("cancelSkinBtn").classList.remove("hidden");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function resetSkinForm() {
+      document.getElementById("editSkinId").value = "";
+      document.getElementById("skinName").value = "";
+      document.getElementById("skinFile").value = "";
+      document.getElementById("previewBox").classList.add("hidden");
+      document.getElementById("skinFormTitle").textContent = "+ เพิ่มสกินใหม่";
+      document.getElementById("cancelSkinBtn").classList.add("hidden");
+      currentUrls = { thumb: "", original: "" };
+    }
+
+    async function deleteSkin(id) {
+      if (!confirm("ยืนยันลบสกินนี้?")) return;
+      await fetch(`${API}/admin/skins/${id}`, {
+        method: "DELETE",
+        headers: { Authorization: `Bearer ${token}` }
+      });
+      checkAuthAndLoad();
+    }
+  </script>
+</body>
+</html>
