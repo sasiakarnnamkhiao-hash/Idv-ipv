@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>IDV Skin Vault & Card Studio</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body {
+      background: #0b0b10;
+      color: #f4f4f6;
+      font-family: -apple-system, BlinkMacSystemFont, sans-serif;
+      overscroll-behavior: none;
+    }
+    .glass {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      backdrop-filter: blur(12px);
+    }
+    .canvas-bg {
+      background-color: #111119;
+      background-image: radial-gradient(rgba(255, 255, 255, 0.09) 1px, transparent 1px);
+      background-size: 18px 18px;
+    }
+    .placed-card {
+      position: absolute;
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+      transform-origin: center center;
+    }
+    .placed-card.selected {
+      outline: 2px solid #a78bfa;
+      box-shadow: 0 12px 32px rgba(139, 92, 246, 0.35);
+      z-index: 50 !important;
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Top Bar -->
+  <header class="glass sticky top-0 z-40 px-3 py-2.5 flex items-center justify-between gap-2">
+    <div class="flex items-center gap-2 min-w-0">
+      <span class="text-sm font-bold tracking-wide text-violet-400 truncate">IDV VAULT</span>
+      <span id="statusBadge" class="text-[10px] px-2 py-0.5 rounded-full bg-white/5 text-zinc-400">กำลังโหลด...</span>
+    </div>
+
+    <div class="flex items-center gap-1.5">
+      <button onclick="undo()" id="undoBtn" disabled class="glass px-2.5 py-1.5 rounded-lg text-xs disabled:opacity-30">↩ Undo</button>
+      <button onclick="redo()" id="redoBtn" disabled class="glass px-2.5 py-1.5 rounded-lg text-xs disabled:opacity-30">Redo ↪</button>
+      <button onclick="clearBoard()" class="glass px-2.5 py-1.5 rounded-lg text-xs text-rose-400">ล้าง</button>
+      <a href="/admin" class="bg-violet-600/90 hover:bg-violet-500 px-2.5 py-1.5 rounded-lg text-xs font-medium">Admin</a>
+    </div>
+  </header>
+
+  <!-- Workspace Stage -->
+  <main class="flex-1 flex flex-col lg:flex-row overflow-hidden">
+    
+    <!-- Drag & Drop Board -->
+    <div class="relative flex-1 min-h-[54vh] lg:min-h-0 canvas-bg overflow-hidden" id="board" onclick="selectCard(null)">
+      <div id="emptyHint" class="pointer-events-none absolute inset-0 flex flex-col items-center justify-center text-center p-6 text-zinc-500">
+        <p class="text-sm font-medium text-zinc-400">พื้นที่จัดเรียงการ์ดสกิน</p>
+        <p class="text-xs mt-1">แตะการ์ดจากด้านล่างเพื่อวางลงบอร์ด • ลากย้ายตำแหน่งได้อิสระ • คงสัดส่วนเดิม 100%</p>
+      </div>
+
+      <!-- Selected Card Floating Controls -->
+      <div id="cardToolbar" class="hidden absolute bottom-3 left-1/2 -translate-x-1/2 z-50 glass px-3 py-2 rounded-2xl flex items-center gap-2 shadow-xl" onclick="event.stopPropagation()">
+        <button onclick="adjustScale(-0.1)" class="px-2.5 py-1 rounded-lg bg-white/10 text-xs font-bold">-</button>
+        <span id="scaleLabel" class="text-[11px] text-zinc-300 min-w-[44px] text-center">100%</span>
+        <button onclick="adjustScale(0.1)" class="px-2.5 py-1 rounded-lg bg-white/10 text-xs font-bold">+</button>
+        <div class="w-px h-4 bg-white/15"></div>
+        <button onclick="bringToFront()" class="px-2.5 py-1 rounded-lg bg-white/10 text-[11px]">ดันขึ้นหน้า</button>
+        <button onclick="removeSelectedCard()" class="px-2.5 py-1 rounded-lg bg-rose-500/20 text-rose-300 text-[11px]">ลบ</button>
+      </div>
+    </div>
+
+    <!-- Skin Catalog Drawer -->
+    <aside class="glass border-t lg:border-t-0 lg:border-l border-white/10 lg:w-96 flex flex-col max-h-[46vh] lg:max-h-none">
+      
+      <!-- Filters -->
+      <div class="p-3 space-y-2 border-b border-white/10">
+        <div class="flex gap-1.5 overflow-x-auto no-scrollbar" id="tierFilters">
+          <button data-tier="ALL" onclick="setTier('ALL')" class="tier-btn px-3 py-1 rounded-full text-xs font-medium bg-violet-600 text-white shrink-0">ทั้งหมด</button>
+          <button data-tier="S" onclick="setTier('S')" class="tier-btn px-3 py-1 rounded-full text-xs font-medium bg-white/5 text-amber-300 shrink-0">S-Tier</button>
+          <button data-tier="A" onclick="setTier('A')" class="tier-btn px-3 py-1 rounded-full text-xs font-medium bg-white/5 text-purple-300 shrink-0">A-Tier</button>
+          <button data-tier="B" onclick="setTier('B')" class="tier-btn px-3 py-1 rounded-full text-xs font-medium bg-white/5 text-sky-300 shrink-0">B-Tier</button>
+          <button data-tier="Limited" onclick="setTier('Limited')" class="tier-btn px-3 py-1 rounded-full text-xs font-medium bg-white/5 text-rose-300 shrink-0">Limited</button>
+        </div>
+
+        <div class="flex gap-2">
+          <select id="charFilter" onchange="renderCatalog()" class="bg-[#16161f] border border-white/10 rounded-xl px-2.5 py-2 text-xs text-zinc-200 max-w-[145px]">
+            <option value="">ทุกตัวละคร</option>
+          </select>
+          <input id="searchInput" oninput="renderCatalog()" type="text" placeholder="ค้นหาสกิน..." class="flex-1 bg-[#16161f] border border-white/10 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-violet-500" />
+        </div>
+      </div>
+
+      <!-- Cards Grid -->
+      <div id="catalogGrid" class="flex-1 overflow-y-auto p-3 grid grid-cols-3 gap-2.5 content-start"></div>
+    </aside>
+  </main>
+
+  <script>
+    const API = "/api";
+    let catalog = { characters: [], skins: [] };
+    let activeTier = "ALL";
+    let placedCards = [];
+    let selectedUid = null;
+    let topZ = 10;
+
+    // Undo / Redo History
+    let history = [];
+    let historyIdx = -1;
+
+    function pushHistory() {
+      history = history.slice(0, historyIdx + 1);
+      history.push(JSON.parse(JSON.stringify(placedCards)));
+      historyIdx = history.length - 1;
+      updateHistoryButtons();
+    }
+
+    function updateHistoryButtons() {
+      document.getElementById("undoBtn").disabled = historyIdx <= 0;
+      document.getElementById("redoBtn").disabled = historyIdx >= history.length - 1;
+    }
+
+    function undo() {
+      if (historyIdx <= 0) return;
+      historyIdx--;
+      placedCards = JSON.parse(JSON.stringify(history[historyIdx]));
+      selectedUid = null;
+      renderBoard();
+      updateHistoryButtons();
+    }
+
+    function redo() {
+      if (historyIdx >= history.length - 1) return;
+      historyIdx++;
+      placedCards = JSON.parse(JSON.stringify(history[historyIdx]));
+      selectedUid = null;
+      renderBoard();
+      updateHistoryButtons();
+    }
+
+    async function loadCatalog() {
+      const badge = document.getElementById("statusBadge");
+      try {
+        const res = await fetch(`${API}/catalog`);
+        if (!res.ok) throw new Error("โหลดข้อมูลไม่สำเร็จ");
+        catalog = await res.json();
+
+        const charSel = document.getElementById("charFilter");
+        charSel.innerHTML = `<option value="">ทุกตัวละคร</option>` +
+          catalog.characters.map(c => `<option value="${c.id}">${c.name}</option>`).join("");
+
+        badge.textContent = `${catalog.skins.length} การ์ด`;
+        badge.className = "text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300";
+        renderCatalog();
+        pushHistory();
+      } catch (e) {
+        badge.textContent = "ออฟไลน์ / รอ API";
+        badge.className = "text-[10px] px-2 py-0.5 rounded-full bg-rose-500/15 text-rose-300";
+      }
+    }
+
+    function setTier(tier) {
+      activeTier = tier;
+      document.querySelectorAll(".tier-btn").forEach(btn => {
+        const active = btn.dataset.tier === tier;
+        btn.className = `tier-btn px-3 py-1 rounded-full text-xs font-medium shrink-0 ${
+          active ? "bg-violet-600 text-white" : "bg-white/5 text-zinc-300"
+        }`;
+      });
+      renderCatalog();
+    }
+
+    function renderCatalog() {
+      const q = document.getElementById("searchInput").value.trim().toLowerCase();
+      const charId = document.getElementById("charFilter").value;
+      const charMap = Object.fromEntries(catalog.characters.map(c => [c.id, c.name]));
+
+      const list = catalog.skins.filter(s => {
+        const matchTier = activeTier === "ALL" || s.tier === activeTier;
+        const matchChar = !charId || String(s.character_id) === String(charId);
+        const matchQuery = !q ||
+          s.name.toLowerCase().includes(q) ||
+          (charMap[s.character_id] || "").toLowerCase().includes(q);
+        return matchTier && matchChar && matchQuery;
+      });
+
+      const grid = document.getElementById("catalogGrid");
+      if (!list.length) {
+        grid.innerHTML = `<p class="col-span-3 text-center text-xs text-zinc-500 py-8">ยังไม่มีสกินในหมวดนี้</p>`;
+        return;
+      }
+
+      grid.innerHTML = list.map(s => `
+        <button onclick='addCardToBoard(${JSON.stringify(s)})' class="glass rounded-xl p-1.5 flex flex-col items-center text-left active:scale-95 transition">
+          <div class="w-full h-24 flex items-center justify-center bg-black/30 rounded-lg overflow-hidden">
+            <img src="${s.thumb_url || s.original_url}" loading="lazy" alt="${s.name}" class="max-h-full max-w-full w-auto h-auto object-contain" />
+          </div>
+          <div class="w-full mt-1.5 px-0.5">
+            <span class="text-[9px] font-bold px-1.5 py-0.2 rounded bg-amber-500/20 text-amber-300">${s.tier}</span>
+            <p class="text-[11px] font-medium truncate mt-0.5">${s.name}</p>
+          </div>
+        </button>
+      `).join("");
+    }
+
+    function addCardToBoard(skin) {
+      const board = document.getElementById("board");
+      const rect = board.getBoundingClientRect();
+      const offset = (placedCards.length % 6) * 18;
+      const uid = "card_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6);
+
+      placedCards.push({
+        uid,
+        skinId: skin.id,
+        name: skin.name,
+        tier: skin.tier,
+        src: skin.original_url || skin.thumb_url,
+        x: Math.max(16, Math.min(rect.width - 130, rect.width * 0.25 + offset)),
+        y: Math.max(16, Math.min(rect.height - 170, rect.height * 0.2 + offset)),
+        scale: 1,
+        z: ++topZ
+      });
+
+      selectedUid = uid;
+      pushHistory();
+      renderBoard();
+    }
+
+    function selectCard(uid) {
+      selectedUid = uid;
+      renderBoard();
+    }
+
+    function renderBoard() {
+      const board = document.getElementById("board");
+      const toolbar = document.getElementById("cardToolbar");
+      const emptyHint = document.getElementById("emptyHint");
+
+      emptyHint.classList.toggle("hidden", placedCards.length > 0);
+
+      // Remove old cards
+      board.querySelectorAll(".placed-card").forEach(el => el.remove());
+
+      placedCards.forEach(card => {
+        const el = document.createElement("div");
+        el.className = `placed-card rounded-xl overflow-hidden ${card.uid === selectedUid ? "selected" : ""}`;
+        el.style.left = `${card.x}px`;
+        el.style.top = `${card.y}px`;
+        el.style.zIndex = card.z;
+        el.style.width = `${128 * card.scale}px`;
+
+        const img = document.createElement("img");
+        img.src = card.src;
+        img.alt = card.name;
+        img.draggable = false;
+        // Preserve original aspect ratio without cropping or stretching
+        img.className = "w-full h-auto block pointer-events-none select-none";
+
+        el.appendChild(img);
+        attachDrag(el, card);
+        board.appendChild(el);
+      });
+
+      const activeCard = placedCards.find(c => c.uid === selectedUid);
+      if (activeCard) {
+        toolbar.classList.remove("hidden");
+        document.getElementById("scaleLabel").textContent = `${Math.round(activeCard.scale * 100)}%`;
+      } else {
+        toolbar.classList.add("hidden");
+      }
+    }
+
+    function attachDrag(el, card) {
+      let startX = 0, startY = 0, origX = 0, origY = 0, moved = false;
+
+      el.addEventListener("pointerdown", (e) => {
+        e.stopPropagation();
+        selectedUid = card.uid;
+        card.z = ++topZ;
+        renderBoard();
+
+        const targetEl = document.querySelectorAll(".placed-card");
+        // Re-grab current element after render
+        const currentEl = Array.from(board.querySelectorAll(".placed-card")).find(
+          node => Number(node.style.zIndex) === card.z
+        );
+        if (!currentEl) return;
+
+        currentEl.setPointerCapture(e.pointerId);
+        startX = e.clientX;
+        startY = e.clientY;
+        origX = card.x;
+        origY = card.y;
+        moved = false;
+
+        const onMove = (ev) => {
+          const dx = ev.clientX - startX;
+          const dy = ev.clientY - startY;
+          if (Math.abs(dx) > 3 || Math.abs(dy) > 3) moved = true;
+          card.x = origX + dx;
+          card.y = origY + dy;
+          currentEl.style.left = `${card.x}px`;
+          currentEl.style.top = `${card.y}px`;
+        };
+
+        const onUp = () => {
+          currentEl.removeEventListener("pointermove", onMove);
+          currentEl.removeEventListener("pointerup", onUp);
+          if (moved) pushHistory();
+        };
+
+        currentEl.addEventListener("pointermove", onMove);
+        currentEl.addEventListener("pointerup", onUp);
+      });
+    }
+
+    function adjustScale(delta) {
+      const card = placedCards.find(c => c.uid === selectedUid);
+      if (!card) return;
+      card.scale = Math.max(0.4, Math.min(2.5, Number((card.scale + delta).toFixed(2))));
+      pushHistory();
+      renderBoard();
+    }
+
+    function bringToFront() {
+      const card = placedCards.find(c => c.uid === selectedUid);
+      if (!card) return;
+      card.z = ++topZ;
+      pushHistory();
+      renderBoard();
+    }
+
+    function removeSelectedCard() {
+      if (!selectedUid) return;
+      placedCards = placedCards.filter(c => c.uid !== selectedUid);
+      selectedUid = null;
+      pushHistory();
+      renderBoard();
+    }
+
+    function clearBoard() {
+      if (!placedCards.length) return;
+      placedCards = [];
+      selectedUid = null;
+      pushHistory();
+      renderBoard();
+    }
+
+    loadCatalog();
+  </script>
+</body>
+</html>
