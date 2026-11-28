@@ -1,484 +1,108 @@
 <!DOCTYPE html>
-<html lang="th">
+<html lang="th" data-theme="pink">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>miniko — Skin Card Studio</title>
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E🌸%3C/text%3E%3C/svg%3E" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Noto+Sans+Thai+Looped:wght@400;500&display=swap" rel="stylesheet" />
-  <script src="https://cdn.tailwindcss.com"></script>
-  <style>
-    @font-face {
-      font-family: 'SGPunicorn';
-      src: url('/fonts/SGPunicorn_Thin.ttf') format('truetype');
-      font-weight: 100 900; /* ฟอนต์มีน้ำหนักเดียว กันเบราว์เซอร์ทำตัวหนาปลอม */
-      font-style: normal;
-      font-display: swap;
-    }
-    :root {
-      --ink: #6d4152;
-      --muted: #b88c9a;
-      --blush: #fde9ef;
-      --pink: #f4c2d0;
-      --rose: #e58aa8;
-      --line: rgba(255, 255, 255, 0.92);
-      --glass: rgba(255, 255, 255, 0.42);
-    }
-    * { -webkit-tap-highlight-color: transparent; }
-    button, input, select { font-family: inherit; }
-    html, body { min-height: 100%; }
-    body {
-      font-family: 'SGPunicorn', 'Noto Sans Thai Looped', sans-serif;
-      font-size: 15px;
-      color: var(--ink);
-      background: linear-gradient(165deg, #fde9ef, #f8d4e0 45%, #f7e3e4 75%, #efe4e0);
-      overscroll-behavior: none;
-    }
-    /* blurred "flower" light behind everything */
-    body::before {
-      content: "";
-      position: fixed; inset: -10%; z-index: -2;
-      background:
-        radial-gradient(45% 35% at 18% 14%, rgba(246,180,200,.85), transparent 70%),
-        radial-gradient(38% 28% at 88% 28%, rgba(255,233,168,.6), transparent 70%),
-        radial-gradient(46% 36% at 72% 82%, rgba(242,169,194,.75), transparent 70%),
-        radial-gradient(34% 26% at 8% 88%, rgba(201,191,182,.6), transparent 70%);
-      filter: blur(30px);
-    }
-    .glass {
-      background: var(--glass);
-      border: 1.5px solid var(--line);
-      -webkit-backdrop-filter: blur(14px);
-      backdrop-filter: blur(14px);
-      box-shadow: 0 8px 30px rgba(226,140,170,.2), inset 0 0 22px rgba(255,255,255,.4);
-    }
-
-    /* sparkles */
-    .sparkles { position: fixed; inset: 0; z-index: -1; pointer-events: none; }
-    .sparkles i {
-      position: absolute; display: block; background: #fff;
-      clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%);
-      filter: drop-shadow(0 0 6px rgba(255,255,255,.95));
-      animation: twinkle 3.6s ease-in-out infinite;
-    }
-    @keyframes twinkle {
-      0%, 100% { opacity: .25; transform: scale(.7) rotate(0deg); }
-      50% { opacity: 1; transform: scale(1.1) rotate(12deg); }
-    }
-
-    /* header */
-    .brand {
-      font-family: 'Great Vibes', cursive;
-      font-size: 36px; line-height: 1; color: #fff;
-      text-shadow: 0 2px 12px rgba(214,110,150,.55);
-      letter-spacing: .5px;
-    }
-    .sub { font-size: 12px; letter-spacing: .12em; color: var(--muted); }
-    .btn {
-      min-width: 34px; padding: 7px 11px; border-radius: 999px;
-      font-size: 14px; font-weight: 500; color: var(--ink);
-      background: rgba(255,255,255,.6); border: 1.5px solid var(--line);
-      transition: transform .15s, background .15s;
-    }
-    .btn:active { transform: scale(.94); }
-    .btn:disabled { opacity: .35; }
-    .btn.danger { color: #d4607f; }
-    .btn.primary { background: var(--rose); color: #fff; border-color: rgba(255,255,255,.7); }
-    .badge { font-size: 12px; padding: 3px 9px; border-radius: 999px; background: rgba(255,255,255,.6); color: var(--muted); }
-    .badge.ok { background: #e3f5ea; color: #4f9a73; }
-    .badge.err { background: #fde1e6; color: #d4607f; }
-
-    /* board */
-    .canvas {
-      background-color: rgba(255,255,255,.38);
-      background-image: radial-gradient(rgba(214,130,160,.3) 1.2px, transparent 1.2px);
-      background-size: 18px 18px;
-      border: 1.5px solid var(--line);
-      border-radius: 28px;
-      box-shadow: 0 8px 30px rgba(226,140,170,.18), inset 0 0 30px rgba(255,255,255,.5);
-    }
-    .hint-title { font-family: 'Great Vibes', cursive; font-size: 34px; color: var(--rose); line-height: 1.1; }
-    .placed-card {
-      position: absolute; touch-action: none; user-select: none; -webkit-user-select: none;
-      transform-origin: center center; border-radius: 14px;
-      box-shadow: 0 6px 18px rgba(200,110,145,.28);
-      border: 2px solid rgba(255,255,255,.9);
-    }
-    .placed-card.selected {
-      outline: 2px solid var(--rose); outline-offset: 2px;
-      box-shadow: 0 12px 32px rgba(229,138,168,.5);
-      z-index: 50 !important;
-    }
-    #cardToolbar { border-radius: 999px; }
-
-    /* catalog */
-    .chip {
-      flex-shrink: 0; padding: 6px 14px; border-radius: 999px; font-size: 14px; font-weight: 500;
-      background: rgba(255,255,255,.6); color: var(--ink); border: 1.5px solid var(--line);
-    }
-    .chip.on { background: var(--rose); color: #fff; }
-    .field {
-      background: rgba(255,255,255,.65); border: 1.5px solid var(--line); color: var(--ink);
-      border-radius: 999px; padding: 8px 14px; font-size: 16px; outline: none; font-family: inherit;
-    }
-    .field::placeholder { color: var(--muted); }
-    .field:focus { border-color: var(--rose); }
-    .skin {
-      border-radius: 20px; padding: 6px; display: flex; flex-direction: column; text-align: left;
-      transition: transform .15s; animation: pop .4s both;
-    }
-    .skin:active { transform: scale(.95); }
-    @keyframes pop { from { opacity: 0; transform: scale(.94); } to { opacity: 1; transform: scale(1); } }
-    .thumb {
-      width: 100%; height: 96px; display: flex; align-items: center; justify-content: center;
-      background: rgba(255,255,255,.55); border-radius: 15px; overflow: hidden;
-    }
-    .thumb img { max-height: 100%; max-width: 100%; width: auto; height: auto; object-fit: contain; }
-    .meta { padding: 6px 4px 2px; }
-    .meta p { font-size: 13px; font-weight: 500; margin-top: 3px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .tag { font-size: 11px; font-weight: 600; padding: 1px 8px; border-radius: 999px; }
-    .t-S { background: #fff0c9; color: #b88a1c; }
-    .t-A { background: #f0e1fb; color: #9a64c4; }
-    .t-B { background: #dff1fb; color: #4b93bd; }
-    .t-Limited { background: #fde1e6; color: #d4607f; }
-    .empty { grid-column: span 3; text-align: center; font-size: 14px; color: var(--muted); padding: 32px 0; }
-    .no-scrollbar::-webkit-scrollbar { display: none; }
-    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-    #catalogGrid::-webkit-scrollbar { width: 0; }
-
-    @media (prefers-reduced-motion: reduce) {
-      .sparkles i, .skin { animation: none; }
-    }
-  </style>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>miniko — เรียงสกิน Identity V ให้ในคลิกเดียว</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E🪽%3C/text%3E%3C/svg%3E">
+<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Cormorant+Garamond:ital,wght@1,500&family=Jost:wght@500&family=Noto+Sans+Thai+Looped:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/theme.css">
+<style>
+.hero{text-align:center;padding:72px 0 40px}
+.hero .script{font-size:clamp(4rem,16vw,8rem)}
+.hero h1{font-size:clamp(1.25rem,4.5vw,1.9rem);margin:14px 0 8px}
+.hero p{max-width:34em;margin:0 auto 26px}
+.hero .cta{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.wings{display:flex;justify-content:center;align-items:center;gap:6px;margin-bottom:6px}
+.wings svg:last-child{transform:scaleX(-1)}
+.ba{display:grid;grid-template-columns:1fr 1fr;gap:16px;padding:20px}
+.pane{border-radius:20px;min-height:230px;position:relative;overflow:hidden;border:1.5px solid var(--line)}
+.pane .tag{position:absolute;top:10px;left:10px;z-index:2}
+.scatter i,.tidy i{position:absolute;width:56px;height:84px;border-radius:12px;border:2px solid #fff;box-shadow:0 5px 14px var(--shadow)}
+.tidy{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:48px 14px 14px}
+.tidy i{position:static;width:auto;height:70px}
+.c1{background:linear-gradient(160deg,#f4c2d0,#c9a4d8)}.c2{background:linear-gradient(160deg,#cfe3f5,#f7d6e2)}
+.c3{background:linear-gradient(160deg,#ffe9b8,#f2a9c2)}.c4{background:linear-gradient(160deg,#b9b2b6,#6d4152)}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:28px 0}
+.step{padding:26px 22px;text-align:center}
+.step h3{font-size:1.15rem;margin:8px 0 4px}
+.step .ic{font-size:1.8rem}
+.feat{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;padding:24px}
+.feat div{padding:12px 16px;border-radius:18px;background:rgba(255,255,255,.4);border:1.5px solid var(--line)}
+.feat b{display:block;font-weight:500}
+.faq details{padding:14px 20px;border-bottom:1.5px solid var(--line)}
+.faq summary{cursor:pointer;font-weight:500}
+.faq p{margin:8px 0 0;color:var(--muted)}
+.sec-title{text-align:center;margin:56px 0 16px}
+.sec-title .script{font-size:2.8rem}
+@media(max-width:640px){.ba,.steps,.feat{grid-template-columns:1fr}}
+</style>
 </head>
-<body class="min-h-screen flex flex-col">
+<body>
+<nav class="nav glass" aria-label="เมนูหลัก">
+  <a class="brand" href="/">miniko</a>
+  <a class="l" href="#how">วิธีใช้</a><a class="l" href="/templates/">เทมเพลต</a><a class="l" href="/boards/">งานของฉัน</a>
+  <a class="btn primary keep" href="/studio/" style="padding:7px 18px">เริ่มเรียงสกิน</a>
+  <button class="icon-btn" id="mode" aria-label="สลับธีมสว่าง/มืด">☾</button>
+</nav>
 
-  <div class="sparkles" aria-hidden="true">
-    <i style="top:7%;left:6%;width:26px;height:26px"></i>
-    <i style="top:16%;left:82%;width:18px;height:18px;animation-delay:.8s"></i>
-    <i style="top:38%;left:92%;width:30px;height:30px;animation-delay:1.6s"></i>
-    <i style="top:55%;left:4%;width:16px;height:16px;animation-delay:2.2s"></i>
-    <i style="top:72%;left:88%;width:22px;height:22px;animation-delay:.4s"></i>
-    <i style="top:88%;left:14%;width:28px;height:28px;animation-delay:1.2s"></i>
-    <i style="top:93%;left:62%;width:14px;height:14px;animation-delay:2.6s"></i>
+<main class="wrap">
+  <section class="hero">
+    <div class="wings" aria-hidden="true">
+      <svg class="wing" viewBox="0 0 64 40"><path d="M62 20C50 2 22 0 4 14c10-2 18 0 22 6-10-2-18 2-22 10 8-3 16-2 22 2-6 0-12 4-14 8 22 2 44-8 50-20z"/></svg>
+      <svg class="wing" viewBox="0 0 64 40"><path d="M62 20C50 2 22 0 4 14c10-2 18 0 22 6-10-2-18 2-22 10 8-3 16-2 22 2-6 0-12 4-14 8 22 2 44-8 50-20z"/></svg>
+    </div>
+    <div class="script">miniko</div>
+    <p class="cap" style="margin:0 0 6px">skin card studio</p>
+    <h1>เลือกสกิน Identity V ทีเดียว ระบบเรียงเป็นป้ายให้เลย</h1>
+    <p>การ์ดสกินแต่ละใบขนาดไม่เท่ากันและมีกรอบเฉพาะตัว miniko จัดวางโดยไม่ตัดกรอบ ได้ภาพพื้นหลังใสพร้อมโพสต์</p>
+    <div class="cta"><a class="btn primary" href="/studio/">เริ่มเรียงสกิน</a><a class="btn" href="/templates/">ดูตัวอย่างป้าย</a></div>
+  </section>
+
+  <section class="glass spark" aria-label="ตัวอย่างก่อนและหลัง">
+    <div class="window-bar"><i></i><i></i><i></i>&nbsp; BEFORE / AFTER</div>
+    <div class="ba">
+      <div class="pane dots" style="background-color:rgba(255,255,255,.3)"><span class="tag">ก่อน</span>
+        <div class="scatter" aria-hidden="true">
+          <i class="c1" style="left:12%;top:38%;transform:rotate(-9deg)"></i><i class="c2" style="left:42%;top:22%;transform:rotate(7deg)"></i>
+          <i class="c3" style="left:66%;top:48%;transform:rotate(-4deg)"></i><i class="c4" style="left:28%;top:58%;transform:rotate(12deg)"></i></div></div>
+      <div class="pane dots" style="background-color:rgba(255,255,255,.3)"><span class="tag">หลัง</span>
+        <div class="tidy" aria-hidden="true"><i class="c1"></i><i class="c2"></i><i class="c3"></i><i class="c4"></i><i class="c3"></i><i class="c4"></i><i class="c1"></i><i class="c2"></i></div></div>
+    </div>
+  </section>
+
+  <h2 class="sec-title" id="how"><span class="script">how it works</span></h2>
+  <p class="stars" aria-hidden="true">★ ★ ★</p>
+  <div class="steps">
+    <div class="glass step"><div class="ic">🎀</div><h3>เลือกสกิน</h3><span class="cap">จากคลัง หรืออัปโหลดรูปเอง</span></div>
+    <div class="glass step"><div class="ic">🪽</div><h3>ระบบเรียงให้</h3><span class="cap">ตาม Tier ตัวละคร หรือชื่อ</span></div>
+    <div class="glass step"><div class="ic">💌</div><h3>ดาวน์โหลด PNG</h3><span class="cap">พื้นใส หรือใส่พื้นหลังก็ได้</span></div>
   </div>
 
-  <!-- Top Bar -->
-  <header class="glass sticky top-2 z-40 mx-2.5 mt-2.5 px-4 py-2.5 rounded-3xl flex items-center justify-between gap-2">
-    <div class="flex items-center gap-2.5 min-w-0">
-      <div class="leading-none">
-        <div class="brand">miniko</div>
-        <div class="sub">skin card studio</div>
-      </div>
-      <span id="statusBadge" class="badge">กำลังโหลด...</span>
+  <section class="glass">
+    <div class="window-bar"><i></i><i></i><i></i>&nbsp; WHY MINIKO</div>
+    <div class="feat">
+      <div><b>ไม่ตัดกรอบเอกลักษณ์</b><span class="cap">จัดแถวตามสัดส่วนจริงของการ์ด</span></div>
+      <div><b>พื้นหลังโปร่งใส</b><span class="cap">เอาไปต่อยอดเป็นป้ายได้ทันที</span></div>
+      <div><b>ใช้บนมือถือได้เต็มที่</b><span class="cap">ไม่ต้องใช้โปรแกรมแต่งภาพ</span></div>
+      <div><b>กรอบตกแต่งในตัว</b><span class="cap">กรอบโค้งโฟโต้การ์ด ปีก ลูกไม้</span></div>
     </div>
+  </section>
 
-    <div class="flex items-center gap-1.5">
-      <button onclick="undo()" id="undoBtn" disabled class="btn" aria-label="ย้อนกลับ">↩</button>
-      <button onclick="redo()" id="redoBtn" disabled class="btn" aria-label="ทำซ้ำ">↪</button>
-      <button onclick="clearBoard()" class="btn danger">ล้าง</button>
-      <a href="/admin" class="btn primary">Admin</a>
-    </div>
-  </header>
+  <h2 class="sec-title"><span class="script">questions</span></h2>
+  <section class="glass faq">
+    <details><summary>ใช้ฟรีไหม</summary><p>ใช้ฟรี ไม่ต้องสมัครสมาชิก งานที่บันทึกเก็บไว้ในเครื่องของคุณ</p></details>
+    <details><summary>อัปโหลดรูปเองได้ไหม</summary><p>ได้ เลือกหลายไฟล์พร้อมกัน ระบบจะเรียงตามลำดับที่อัปโหลด แล้วลากสลับได้</p></details>
+    <details><summary>ภาพสกินเป็นของใคร</summary><p>ภาพและตัวละครเป็นลิขสิทธิ์ของ NetEase เว็บนี้เป็นเครื่องมือจัดวางของแฟนเกม ไม่ได้เกี่ยวข้องกับผู้พัฒนาเกม</p></details>
+  </section>
+</main>
 
-  <!-- Workspace Stage -->
-  <main class="flex-1 flex flex-col lg:flex-row overflow-hidden gap-2.5 p-2.5">
+<footer><p class="stars" aria-hidden="true">✦ ✦ ✦</p><p class="cap">miniko skin card studio · Identity V © NetEase</p>
+<a href="/admin/" style="font-size:.8rem;opacity:.5">admin</a></footer>
 
-    <!-- Drag & Drop Board -->
-    <div class="relative flex-1 min-h-[52vh] lg:min-h-0 canvas overflow-hidden" id="board" onclick="selectCard(null)">
-      <div id="emptyHint" class="pointer-events-none absolute inset-0 flex flex-col items-center justify-center text-center p-6">
-        <p class="hint-title">เริ่มจัดการ์ดกันเลย</p>
-        <p class="text-base mt-2" style="color:var(--ink)">พื้นที่จัดเรียงการ์ดสกิน</p>
-        <p class="text-sm mt-1" style="color:var(--muted)">แตะการ์ดจากด้านล่างเพื่อวางลงบอร์ด • ลากย้ายได้อิสระ • คงสัดส่วนเดิม 100%</p>
-      </div>
-
-      <!-- Selected Card Floating Controls -->
-      <div id="cardToolbar" class="hidden absolute bottom-3 left-1/2 -translate-x-1/2 z-50 glass px-3 py-2 flex items-center gap-2" onclick="event.stopPropagation()">
-        <button onclick="adjustScale(-0.1)" class="btn">−</button>
-        <span id="scaleLabel" class="text-[13px] min-w-[44px] text-center" style="color:var(--ink)">100%</span>
-        <button onclick="adjustScale(0.1)" class="btn">+</button>
-        <div class="w-px h-4" style="background:rgba(214,130,160,.35)"></div>
-        <button onclick="bringToFront()" class="btn">ดันขึ้นหน้า</button>
-        <button onclick="removeSelectedCard()" class="btn danger">ลบ</button>
-      </div>
-    </div>
-
-    <!-- Skin Catalog Drawer -->
-    <aside class="glass rounded-3xl lg:w-96 flex flex-col max-h-[46vh] lg:max-h-none overflow-hidden">
-
-      <!-- Filters -->
-      <div class="p-3 space-y-2.5" style="border-bottom:1.5px solid rgba(255,255,255,.8)">
-        <div class="flex gap-1.5 overflow-x-auto no-scrollbar" id="tierFilters">
-          <button data-tier="ALL" onclick="setTier('ALL')" class="tier-btn chip on">ทั้งหมด</button>
-          <button data-tier="S" onclick="setTier('S')" class="tier-btn chip">S-Tier</button>
-          <button data-tier="A" onclick="setTier('A')" class="tier-btn chip">A-Tier</button>
-          <button data-tier="B" onclick="setTier('B')" class="tier-btn chip">B-Tier</button>
-          <button data-tier="Limited" onclick="setTier('Limited')" class="tier-btn chip">Limited</button>
-        </div>
-
-        <div class="flex gap-2">
-          <select id="charFilter" onchange="renderCatalog()" class="field max-w-[145px]">
-            <option value="">ทุกตัวละคร</option>
-          </select>
-          <input id="searchInput" oninput="renderCatalog()" type="text" placeholder="ค้นหาสกิน..." class="field flex-1 min-w-0" />
-        </div>
-      </div>
-
-      <!-- Cards Grid -->
-      <div id="catalogGrid" class="flex-1 overflow-y-auto p-3 grid grid-cols-3 gap-2.5 content-start"></div>
-    </aside>
-  </main>
-
-  <script>
-    const API = "/api";
-    let catalog = { characters: [], skins: [] };
-    let activeTier = "ALL";
-    let placedCards = [];
-    let selectedUid = null;
-    let topZ = 10;
-
-    // Undo / Redo History
-    let history = [];
-    let historyIdx = -1;
-
-    function pushHistory() {
-      history = history.slice(0, historyIdx + 1);
-      history.push(JSON.parse(JSON.stringify(placedCards)));
-      historyIdx = history.length - 1;
-      updateHistoryButtons();
-    }
-
-    function updateHistoryButtons() {
-      document.getElementById("undoBtn").disabled = historyIdx <= 0;
-      document.getElementById("redoBtn").disabled = historyIdx >= history.length - 1;
-    }
-
-    function undo() {
-      if (historyIdx <= 0) return;
-      historyIdx--;
-      placedCards = JSON.parse(JSON.stringify(history[historyIdx]));
-      selectedUid = null;
-      renderBoard();
-      updateHistoryButtons();
-    }
-
-    function redo() {
-      if (historyIdx >= history.length - 1) return;
-      historyIdx++;
-      placedCards = JSON.parse(JSON.stringify(history[historyIdx]));
-      selectedUid = null;
-      renderBoard();
-      updateHistoryButtons();
-    }
-
-    async function loadCatalog() {
-      const badge = document.getElementById("statusBadge");
-      try {
-        const res = await fetch(`${API}/catalog`);
-        if (!res.ok) throw new Error("โหลดข้อมูลไม่สำเร็จ");
-        catalog = await res.json();
-
-        const charSel = document.getElementById("charFilter");
-        charSel.innerHTML = `<option value="">ทุกตัวละคร</option>` +
-          catalog.characters.map(c => `<option value="${c.id}">${c.name}</option>`).join("");
-
-        badge.textContent = `${catalog.skins.length} การ์ด`;
-        badge.className = "badge ok";
-        renderCatalog();
-        pushHistory();
-      } catch (e) {
-        badge.textContent = "ออฟไลน์ / รอ API";
-        badge.className = "badge err";
-      }
-    }
-
-    function setTier(tier) {
-      activeTier = tier;
-      document.querySelectorAll(".tier-btn").forEach(btn => {
-        btn.className = `tier-btn chip ${btn.dataset.tier === tier ? "on" : ""}`;
-      });
-      renderCatalog();
-    }
-
-    function renderCatalog() {
-      const q = document.getElementById("searchInput").value.trim().toLowerCase();
-      const charId = document.getElementById("charFilter").value;
-      const charMap = Object.fromEntries(catalog.characters.map(c => [c.id, c.name]));
-
-      const list = catalog.skins.filter(s => {
-        const matchTier = activeTier === "ALL" || s.tier === activeTier;
-        const matchChar = !charId || String(s.character_id) === String(charId);
-        const matchQuery = !q ||
-          s.name.toLowerCase().includes(q) ||
-          (charMap[s.character_id] || "").toLowerCase().includes(q);
-        return matchTier && matchChar && matchQuery;
-      });
-
-      const grid = document.getElementById("catalogGrid");
-      if (!list.length) {
-        grid.innerHTML = `<p class="empty">ยังไม่มีสกินในหมวดนี้ ลองเปลี่ยนตัวกรองดูนะ</p>`;
-        return;
-      }
-
-      grid.innerHTML = list.map(s => `
-        <button onclick='addCardToBoard(${JSON.stringify(s)})' class="skin glass">
-          <div class="thumb">
-            <img src="${s.thumb_url || s.original_url}" loading="lazy" alt="${s.name}" />
-          </div>
-          <div class="meta">
-            <span class="tag t-${s.tier}">${s.tier}</span>
-            <p>${s.name}</p>
-          </div>
-        </button>
-      `).join("");
-    }
-
-    function addCardToBoard(skin) {
-      const board = document.getElementById("board");
-      const rect = board.getBoundingClientRect();
-      const offset = (placedCards.length % 6) * 18;
-      const uid = "card_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6);
-
-      placedCards.push({
-        uid,
-        skinId: skin.id,
-        name: skin.name,
-        tier: skin.tier,
-        src: skin.original_url || skin.thumb_url,
-        x: Math.max(16, Math.min(rect.width - 130, rect.width * 0.25 + offset)),
-        y: Math.max(16, Math.min(rect.height - 170, rect.height * 0.2 + offset)),
-        scale: 1,
-        z: ++topZ
-      });
-
-      selectedUid = uid;
-      pushHistory();
-      renderBoard();
-    }
-
-    function selectCard(uid) {
-      selectedUid = uid;
-      renderBoard();
-    }
-
-    function renderBoard() {
-      const board = document.getElementById("board");
-      const toolbar = document.getElementById("cardToolbar");
-      const emptyHint = document.getElementById("emptyHint");
-
-      emptyHint.classList.toggle("hidden", placedCards.length > 0);
-
-      // Remove old cards
-      board.querySelectorAll(".placed-card").forEach(el => el.remove());
-
-      placedCards.forEach(card => {
-        const el = document.createElement("div");
-        el.className = `placed-card overflow-hidden ${card.uid === selectedUid ? "selected" : ""}`;
-        el.style.left = `${card.x}px`;
-        el.style.top = `${card.y}px`;
-        el.style.zIndex = card.z;
-        el.style.width = `${128 * card.scale}px`;
-
-        const img = document.createElement("img");
-        img.src = card.src;
-        img.alt = card.name;
-        img.draggable = false;
-        // Preserve original aspect ratio without cropping or stretching
-        img.className = "w-full h-auto block pointer-events-none select-none";
-
-        el.appendChild(img);
-        attachDrag(el, card);
-        board.appendChild(el);
-      });
-
-      const activeCard = placedCards.find(c => c.uid === selectedUid);
-      if (activeCard) {
-        toolbar.classList.remove("hidden");
-        document.getElementById("scaleLabel").textContent = `${Math.round(activeCard.scale * 100)}%`;
-      } else {
-        toolbar.classList.add("hidden");
-      }
-    }
-
-    function attachDrag(el, card) {
-      const board = document.getElementById("board");
-      let startX = 0, startY = 0, origX = 0, origY = 0, moved = false;
-
-      el.addEventListener("pointerdown", (e) => {
-        e.stopPropagation();
-        selectedUid = card.uid;
-        card.z = ++topZ;
-        renderBoard();
-
-        // Re-grab current element after render
-        const currentEl = Array.from(board.querySelectorAll(".placed-card")).find(
-          node => Number(node.style.zIndex) === card.z
-        );
-        if (!currentEl) return;
-
-        currentEl.setPointerCapture(e.pointerId);
-        startX = e.clientX;
-        startY = e.clientY;
-        origX = card.x;
-        origY = card.y;
-        moved = false;
-
-        const onMove = (ev) => {
-          const dx = ev.clientX - startX;
-          const dy = ev.clientY - startY;
-          if (Math.abs(dx) > 3 || Math.abs(dy) > 3) moved = true;
-          card.x = origX + dx;
-          card.y = origY + dy;
-          currentEl.style.left = `${card.x}px`;
-          currentEl.style.top = `${card.y}px`;
-        };
-
-        const onUp = () => {
-          currentEl.removeEventListener("pointermove", onMove);
-          currentEl.removeEventListener("pointerup", onUp);
-          if (moved) pushHistory();
-        };
-
-        currentEl.addEventListener("pointermove", onMove);
-        currentEl.addEventListener("pointerup", onUp);
-      });
-    }
-
-    function adjustScale(delta) {
-      const card = placedCards.find(c => c.uid === selectedUid);
-      if (!card) return;
-      card.scale = Math.max(0.4, Math.min(2.5, Number((card.scale + delta).toFixed(2))));
-      pushHistory();
-      renderBoard();
-    }
-
-    function bringToFront() {
-      const card = placedCards.find(c => c.uid === selectedUid);
-      if (!card) return;
-      card.z = ++topZ;
-      pushHistory();
-      renderBoard();
-    }
-
-    function removeSelectedCard() {
-      if (!selectedUid) return;
-      placedCards = placedCards.filter(c => c.uid !== selectedUid);
-      selectedUid = null;
-      pushHistory();
-      renderBoard();
-    }
-
-    function clearBoard() {
-      if (!placedCards.length) return;
-      placedCards = [];
-      selectedUid = null;
-      pushHistory();
-      renderBoard();
-    }
-
-    loadCatalog();
-  </script>
-</body>
-</html>
+<script>
+const r=document.documentElement,b=document.getElementById('mode');
+function set(t){r.dataset.theme=t;b.textContent=t==='noir'?'☀':'☾';try{localStorage.setItem('miniko-theme',t)}catch(e){}}
+try{set(localStorage.getItem('miniko-theme')||'pink')}catch(e){}
+b.onclick=()=>set(r.dataset.theme==='noir'?'pink':'noir');
+</script>
+</body></html>
