@@ -21,8 +21,8 @@
         <h1 class="text-xl font-bold tracking-wide text-violet-400">IDV SKIN VAULT</h1>
         <p class="text-xs text-zinc-400 mt-1">ระบบจัดการคลังสกินสำหรับแอดมิน</p>
       </div>
-      <input id="passInput" type="password" placeholder="กรอกรหัสผ่าน Admin..." class="input-dark w-full px-4 py-3 rounded-xl text-sm" />
-      <button onclick="login()" class="w-full bg-violet-600 hover:bg-violet-500 active:scale-95 transition py-3 rounded-xl font-semibold text-sm">
+      <input id="passInput" type="password" placeholder="กรอกรหัสผ่าน Admin..." style="font-size:16px" onkeydown="if(event.key==='Enter')login()" class="input-dark w-full px-4 py-3 rounded-xl" />
+      <button id="loginBtn" onclick="login()" class="w-full bg-violet-600 hover:bg-violet-500 active:scale-95 transition py-3 rounded-xl font-semibold text-sm">
         เข้าสู่ระบบ
       </button>
       <p id="loginErr" class="text-xs text-rose-400 text-center hidden"></p>
@@ -136,21 +136,32 @@
     async function login() {
       const password = document.getElementById("passInput").value;
       const errEl = document.getElementById("loginErr");
+      const btn = document.getElementById("loginBtn");
+      const showErr = (msg) => { errEl.textContent = msg; errEl.classList.remove("hidden"); };
       errEl.classList.add("hidden");
-      const res = await fetch(`${API}/login`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ password })
-      });
-      const data = await res.json();
-      if (!res.ok) {
-        errEl.textContent = data.error || "เข้าสู่ระบบไม่สำเร็จ";
-        errEl.classList.remove("hidden");
-        return;
+      if (!password) return showErr("กรุณากรอกรหัสผ่าน");
+      btn.disabled = true;
+      btn.textContent = "กำลังตรวจสอบ...";
+      try {
+        const res = await fetch(`${API}/login`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ password })
+        });
+        let data = {};
+        try { data = await res.json(); }
+        catch (e) { return showErr(`เซิร์ฟเวอร์ตอบกลับไม่ใช่ JSON (HTTP ${res.status}) - API อาจยังไม่ทำงาน`); }
+        if (!res.ok) return showErr(data.error || "เข้าสู่ระบบไม่สำเร็จ");
+        token = data.token;
+        localStorage.setItem("idv_admin_token", token);
+        const r = await checkAuthAndLoad();
+        if (!r.ok) showErr(r.msg);
+      } catch (err) {
+        showErr("เชื่อมต่อเซิร์ฟเวอร์ไม่ได้: " + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "เข้าสู่ระบบ";
       }
-      token = data.token;
-      localStorage.setItem("idv_admin_token", token);
-      checkAuthAndLoad();
     }
 
     function logout() {
@@ -159,17 +170,27 @@
     }
 
     async function checkAuthAndLoad() {
-      const res = await fetch(`${API}/admin/all`, {
-        headers: { Authorization: `Bearer ${token}` }
-      });
-      if (!res.ok) {
-        localStorage.removeItem("idv_admin_token");
-        return;
+      try {
+        const res = await fetch(`${API}/admin/all`, {
+          headers: { Authorization: `Bearer ${token}` }
+        });
+        if (!res.ok) {
+          localStorage.removeItem("idv_admin_token");
+          let detail = "";
+          try { detail = (await res.json()).error || ""; } catch (e) {}
+          const msg = res.status === 403
+            ? "รหัสผ่านถูกต้อง แต่ถูกปฏิเสธสิทธิ์ (403): ตรวจว่าตั้ง JWT_SECRET ใน Cloudflare Pages แล้ว และ Redeploy"
+            : `โหลดข้อมูลไม่สำเร็จ (HTTP ${res.status}) ${detail}`;
+          return { ok: false, msg };
+        }
+        state = await res.json();
+        document.getElementById("loginView").classList.add("hidden");
+        document.getElementById("adminView").classList.remove("hidden");
+        renderAll();
+        return { ok: true };
+      } catch (err) {
+        return { ok: false, msg: "โหลดข้อมูลไม่สำเร็จ: " + err.message };
       }
-      state = await res.json();
-      document.getElementById("loginView").classList.add("hidden");
-      document.getElementById("adminView").classList.remove("hidden");
-      renderAll();
     }
 
     function switchTab(tab) {
