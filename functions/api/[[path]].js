@@ -8,18 +8,21 @@ export async function onRequest(context) {
       "Access-Control-Allow-Headers": "Content-Type, Authorization",
     };
     if (request.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
+    const ADMIN_PASS = (env.ADMIN_PASSWORD || "").trim();
     const json = (d, s = 200) => new Response(JSON.stringify(d), { status: s, headers: { ...corsHeaders, "Content-Type": "application/json" } });
     async function verifyAdmin(req) {
       const token = (req.headers.get("Authorization") || "").replace("Bearer ", "");
-      if (!token || !env.ADMIN_PASSWORD || !env.JWT_SECRET) return false;
-      const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(env.ADMIN_PASSWORD + env.JWT_SECRET));
+      if (!token || !ADMIN_PASS || !env.JWT_SECRET) return false;
+      const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(ADMIN_PASS + env.JWT_SECRET));
       return token === Array.from(new Uint8Array(buf)).map((b) => b.toString(16).padStart(2, "0")).join("");
     }
+    // ชั่วคราว: ตรวจว่า Secrets เข้าถึงได้หรือไม่ (ไม่เปิดเผยค่า) - ลบทิ้งเมื่อใช้งานได้แล้ว
+    if (path === "/api/health") return json({ hasAdminPassword: !!ADMIN_PASS, adminPasswordLength: ADMIN_PASS.length, hasJwtSecret: !!env.JWT_SECRET, hasDB: !!env.DB });
     try {
       if (path === "/api/login" && request.method === "POST") {
         const { password } = await request.json();
-        if (!env.ADMIN_PASSWORD || password !== env.ADMIN_PASSWORD) return json({ error: "รหัสผ่านไม่ถูกต้อง" }, 401);
-        const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(env.ADMIN_PASSWORD + env.JWT_SECRET));
+        if (!ADMIN_PASS || String(password || "").trim() !== ADMIN_PASS) return json({ error: "รหัสผ่านไม่ถูกต้อง" }, 401);
+        const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(ADMIN_PASS + env.JWT_SECRET));
         return json({ token: Array.from(new Uint8Array(buf)).map((b) => b.toString(16).padStart(2, "0")).join("") });
       }
       if (path === "/api/catalog" && request.method === "GET") {
